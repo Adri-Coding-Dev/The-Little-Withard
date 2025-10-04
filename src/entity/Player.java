@@ -1,0 +1,182 @@
+package entity;
+
+import main.GamePanel;
+import main.KeyHandler;
+
+import javax.imageio.ImageIO;
+import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
+
+public class Player extends Entity {
+    GamePanel gp;
+    KeyHandler keyH;
+
+    public final int screenX;
+    public final int screenY;
+    public boolean colissionOn;
+
+    public Player(GamePanel gp, KeyHandler keyH) {
+        this.gp = gp;
+        this.keyH = keyH;
+
+        screenX = gp.screenWidth / 2 - 80;
+        screenY = gp.screenHeight / 2 - 80;
+
+        solidArea = new Rectangle(50, 80, 70, 40); //Proporcione
+        setDefaultValues();
+        getPlayerImage();
+    }
+
+    public void setDefaultValues() {
+    	//--> Para el mapa02.txt las proporciones antiguas hacia que el personaje se quedase pillado
+    	//--> Ahora sirve para todas las dimensiones ([6,5],[60,50],[600,500])
+        worldX = -100;
+        worldY = 0;
+        speed = 3;
+        direction = "down";
+        collisionOn=false;
+    }
+
+    public void getPlayerImage(){
+
+        try{
+            down1 = ImageIO.read(getClass().getResourceAsStream("/player/movimiento/down/down_1.png"));
+            down2 = ImageIO.read(getClass().getResourceAsStream("/player/movimiento/down/down_2.png"));
+            down3 = ImageIO.read(getClass().getResourceAsStream("/player/movimiento/down/down_3.png"));
+            down4 = ImageIO.read(getClass().getResourceAsStream("/player/movimiento/down/down_4.png"));
+            down5 = ImageIO.read(getClass().getResourceAsStream("/player/movimiento/down/down_5.png"));
+            down6 = ImageIO.read(getClass().getResourceAsStream("/player/movimiento/down/down_6.png"));
+            down7 = ImageIO.read(getClass().getResourceAsStream("/player/movimiento/down/down_7.png"));
+            down8 = ImageIO.read(getClass().getResourceAsStream("/player/movimiento/down/down_8.png"));
+            left1 = ImageIO.read(getClass().getResourceAsStream("/player/movimiento/left/left_1.png"));
+            left2 = ImageIO.read(getClass().getResourceAsStream("/player/movimiento/left/left_2.png"));
+            left3 = ImageIO.read(getClass().getResourceAsStream("/player/movimiento/left/left_3.png"));
+            left4 = ImageIO.read(getClass().getResourceAsStream("/player/movimiento/left/left_4.png"));
+            left5 = ImageIO.read(getClass().getResourceAsStream("/player/movimiento/left/left_5.png"));
+            left6 = ImageIO.read(getClass().getResourceAsStream("/player/movimiento/left/left_6.png"));
+            left7 = ImageIO.read(getClass().getResourceAsStream("/player/movimiento/left/left_7.png"));
+            left8 = ImageIO.read(getClass().getResourceAsStream("/player/movimiento/left/left_8.png"));
+            right1 = ImageIO.read(getClass().getResourceAsStream("/player/movimiento/right/right_1.png"));
+            right2 = ImageIO.read(getClass().getResourceAsStream("/player/movimiento/right/right_2.png"));
+            right3 = ImageIO.read(getClass().getResourceAsStream("/player/movimiento/right/right_3.png"));
+            right4 = ImageIO.read(getClass().getResourceAsStream("/player/movimiento/right/right_4.png"));
+            right5 = ImageIO.read(getClass().getResourceAsStream("/player/movimiento/right/right_5.png"));
+            right6 = ImageIO.read(getClass().getResourceAsStream("/player/movimiento/right/right_6.png"));
+            right7 = ImageIO.read(getClass().getResourceAsStream("/player/movimiento/right/right_7.png"));
+            right8 = ImageIO.read(getClass().getResourceAsStream("/player/movimiento/right/right_8.png"));
+            up1 = ImageIO.read(getClass().getResourceAsStream("/player/movimiento/up/up_1.png"));
+            up2 = ImageIO.read(getClass().getResourceAsStream("/player/movimiento/up/up_2.png"));
+            up3 = ImageIO.read(getClass().getResourceAsStream("/player/movimiento/up/up_3.png"));
+            up4 = ImageIO.read(getClass().getResourceAsStream("/player/movimiento/up/up_4.png"));
+            up5 = ImageIO.read(getClass().getResourceAsStream("/player/movimiento/up/up_5.png"));
+            up6 = ImageIO.read(getClass().getResourceAsStream("/player/movimiento/up/up_6.png"));
+            up7 = ImageIO.read(getClass().getResourceAsStream("/player/movimiento/up/up_7.png"));
+            up8 = ImageIO.read(getClass().getResourceAsStream("/player/movimiento/up/up_8.png"));
+
+
+        }catch(IOException e){
+            e.printStackTrace();
+        }
+
+    }
+
+    public void update() {
+        if(keyH.upPressed || keyH.downPressed || keyH.leftPressed || keyH.rightPressed) {
+
+        	/**
+        	 * ===============================================================================
+        	 *                                     COLISION
+        	 * ===============================================================================
+        	 * --> Aqui guardo la posicion del jugador a tiempo real, para que si hay colision, vevertir cambios
+        	 */
+            int originalWorldX = worldX;
+            int originalWorldY = worldY;
+            
+            
+            if (keyH.upPressed) {
+                direction = "up";
+                worldY -= speed;
+            }
+            if (keyH.downPressed) {
+                direction = "down";
+                worldY += speed;
+            }
+            if (keyH.leftPressed) {
+                direction = "left";
+                worldX -= speed;
+            }
+            if (keyH.rightPressed) {
+                direction = "right";
+                worldX += speed;
+            }
+            
+            //--> Aqui verifico la colision DESPUES del movimiento
+            gp.pM.checkCollision();
+            
+            //--> Si hay colisión, revertimos el movimiento
+            if (collisionOn) {
+                worldX = originalWorldX;
+                worldY = originalWorldY;
+            }
+
+            spriteCounter++;
+            if (spriteCounter > 4) {
+                if (spriteNum < 8) {
+                    spriteNum++;
+                } else {
+                    spriteNum = 1;
+                }
+                spriteCounter = 0;
+            }
+        }
+    }
+
+    public void draw(Graphics g2){
+        BufferedImage image = null;
+        switch (direction){
+            case "up":
+                if(spriteNum == 1){image = up1;}
+                if(spriteNum == 2){image = up2;}
+                if(spriteNum == 3){image = up3;}
+                if(spriteNum == 4){image = up4;}
+                if(spriteNum == 5){image = up5;}
+                if(spriteNum == 6){image = up6;}
+                if(spriteNum == 7){image = up7;}
+                if(spriteNum == 8){image = up8;}
+                break;
+            case "down":
+                if(spriteNum == 1){image = down1;}
+                if(spriteNum == 2){image = down2;}
+                if(spriteNum == 3){image = down3;}
+                if(spriteNum == 4){image = down4;}
+                if(spriteNum == 5){image = down5;}
+                if(spriteNum == 6){image = down6;}
+                if(spriteNum == 7){image = down7;}
+                if(spriteNum == 8){image = down8;}
+                break;
+            case "left":
+                if(spriteNum == 1){image = left1;}
+                if(spriteNum == 2){image = left2;}
+                if(spriteNum == 3){image = left3;}
+                if(spriteNum == 4){image = left4;}
+                if(spriteNum == 5){image = left5;}
+                if(spriteNum == 6){image = left6;}
+                if(spriteNum == 7){image = left7;}
+                if(spriteNum == 8){image = left8;}
+                break;
+            case "right":
+                if(spriteNum == 1){image = right1;}
+                if(spriteNum == 2){image = right2;}
+                if(spriteNum == 3){image = right3;}
+                if(spriteNum == 4){image = right4;}
+                if(spriteNum == 5){image = right5;}
+                if(spriteNum == 6){image = right6;}
+                if(spriteNum == 7){image = right7;}
+                if(spriteNum == 8){image = right8;}
+                break;
+        }
+        g2.drawImage(image, screenX, screenY, gp.tileSize, gp.tileSize, null);
+    }
+}
